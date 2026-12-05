@@ -1,0 +1,7 @@
+node_modules
+dist
+.netlify
+.netlify-cache
+.env
+.env.*
+!.env.example

@@ -1,19 +1,20 @@
 # AGENTS.md
 
-**Continue from [PLAN.md](PLAN.md)** — milestone 1 (UI surface) is done; next is milestone 2 (Netlify Identity).
-
 ## Architecture
-- Vite + React 19 SPA, no template. Started without a full-stack framework on purpose: realtime chat will need a **Netlify Server** (`netlify/server/index.ts`, WebSockets), and framework catch-all functions would swallow its traffic. Do not add TanStack Start/Next etc.
-- Routing: `src/main.tsx` (react-router). `/app` is guarded by `Protected` using `useUser()`.
-- `netlify.toml`: builds `dist`, SPA fallback `/* -> /index.html`. When the server is added, make sure `/api/*` reaches it (server path config) before the SPA fallback.
+- Vite + React 19 SPA; do not introduce a full-stack framework.
+- Supabase handles Auth, Postgres (with RLS), and Realtime. Configure provider credentials and environment variables outside the repository; never commit secrets.
+- React Router lives in `src/main.tsx`; `/app` is protected by `useUser()` and waits for Supabase session restoration.
+- Netlify serves the SPA through `netlify.toml`.
 
 ## Key files
-- `src/data/fixtures.ts` — ALL stubbed data (servers, channels, members, messages). Replace with API calls in milestones 3–4.
-- `src/lib/auth.ts` — stubbed auth (localStorage, `useSyncExternalStore`). Keep its exported API (`signUp`, `logIn`, `socialLogIn`, `guestLogIn`, `logOut`, `useUser`) when swapping to `@netlify/identity`.
-- `src/pages/Landing.tsx`, `AuthPage.tsx` (login + signup via `mode` prop), `ChatApp.tsx` (whole chat shell; state is local and cloned from fixtures).
-- `src/components/Brand.tsx` — logo, avatar.
-- `src/styles.css` — single stylesheet, CSS variables in `:root` (dark charcoal + lime `--lime`). Display font: Black Han Sans; body: Pretendard.
+- `src/lib/auth.ts` — Supabase Auth and user profile metadata.
+- `src/lib/rooms.ts` — room, invite, and message queries.
+- `supabase/schema.sql` — database schema, RLS policies, and room RPCs.
+- `src/pages/AuthPage.tsx` — email and Kakao/Google sign-in.
+- `src/pages/ChatApp.tsx` — empty room lobby, room creation/joining, and realtime chat.
+- `src/styles.css` — shared application styles and CSS variables.
 
 ## Conventions
 - UI copy is Korean.
-- Keep the "easy signup" principle: minimal fields, social first, guest entry always available.
+- Keep account setup minimal; allow guest entry.
+- Room membership and message access must remain enforced by database RLS.
